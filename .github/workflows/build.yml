@@ -1,0 +1,87 @@
+name: Compiler l'IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Récupérer les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Trouver le projet
+        id: find
+        run: |
+          if [ -f project.yml ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            ZIP=$(ls *.zip | head -1)
+            echo "Archive trouvée : $ZIP"
+            mkdir -p _projet
+            unzip -q "$ZIP" -d _projet
+            PYML=$(find _projet -name project.yml -not -path "*/__MACOSX/*" | head -1)
+            echo "dir=$(dirname "$PYML")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Choisir la version d'Xcode la plus récente
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Xcode choisi : $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: xcodegen generate
+
+      - name: Compiler sans signature
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project CarnetDeRecettes.xcodeproj \
+            -scheme CarnetDeRecettes \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Fabriquer le fichier IPA
+        working-directory: ${{ steps.find.outputs.dir }}
+        run: |
+          APP=$(find build/Build/Products -name "CarnetDeRecettes.app" | head -1)
+          echo "Application : $APP"
+          rm -rf Payload CarnetDeRecettes.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry CarnetDeRecettes.ipa Payload
+          ls -lh CarnetDeRecettes.ipa
+
+      - name: Publier l'IPA dans « Releases »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ipa-${{ github.run_number }}" \
+            "${{ steps.find.outputs.dir }}/CarnetDeRecettes.ipa" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Carnet de recettes (compilation ${{ github.run_number }})" \
+            --notes "IPA non signé, à importer dans LiveContainer ou SideStore."
+
+      - name: Conserver le journal de compilation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-de-compilation
+          path: "**/build.log"
+          if-no-files-found: ignore
