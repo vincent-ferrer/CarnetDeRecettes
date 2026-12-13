@@ -10,6 +10,9 @@ struct RecipeDetailView: View {
     @State private var confirmDelete = false
     @State private var pdfItem: IdentifiableURL?
     @State private var errorMessage: String?
+    @State private var servingsOverride: Int?
+    @State private var showServingsInput = false
+    @State private var servingsInput = ""
 
     private var recipe: Recipe? {
         store.recipes.first { $0.id == recipeID }
@@ -86,7 +89,17 @@ struct RecipeDetailView: View {
             .disabled(r.steps.isEmpty)
         }
         .sheet(isPresented: $editing) { RecipeEditView(recipe: r) }
-        .fullScreenCover(isPresented: $cooking) { CookingView(recipeID: r.id) }
+        .fullScreenCover(isPresented: $cooking) { CookingView(recipeID: r.id, initialServings: servingsOverride) }
+        .alert("Nombre de \(ServingUnit.label(r.servingsUnit, count: 2))", isPresented: $showServingsInput) {
+            TextField("Quantité", text: $servingsInput)
+                .keyboardType(.numberPad)
+            Button("Valider") {
+                if let v = Int(servingsInput.trimmed), v >= 1, v <= 999 {
+                    servingsOverride = (v == r.servings) ? nil : v
+                }
+            }
+            Button("Annuler", role: .cancel) {}
+        }
         .sheet(item: $pdfItem) { item in PDFPreviewScreen(url: item.url) }
         .confirmationDialog("Supprimer cette recette ?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Supprimer", role: .destructive) {
@@ -114,7 +127,7 @@ struct RecipeDetailView: View {
 
     private func metaCard(_ r: Recipe) -> some View {
         HStack {
-            metaItem("\(r.servings)", "personnes")
+            metaItem("\(r.servings)", ServingUnit.label(r.servingsUnit, count: r.servings))
             metaItem(durationText(r.prepMinutes), "préparation")
             metaItem(durationText(r.cookMinutes), "cuisson")
         }
@@ -149,14 +162,56 @@ struct RecipeDetailView: View {
     }
 
     private func ingredientsSection(_ r: Recipe) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let current = servingsOverride ?? r.servings
+        let factor = r.servings > 0 ? Double(current) / Double(r.servings) : 1.0
+        return VStack(alignment: .leading, spacing: 8) {
             Text("Ingrédients").font(Theme.serif(20, .semibold)).foregroundStyle(Theme.ink)
+            HStack(spacing: 4) {
+                Button {
+                    servingsOverride = max(1, current - 1)
+                } label: {
+                    Image(systemName: "minus").frame(width: 40, height: 40)
+                }
+                .accessibilityLabel("Une portion de moins")
+                Button {
+                    servingsInput = "\(current)"
+                    showServingsInput = true
+                } label: {
+                    Text("\(current) \(ServingUnit.label(r.servingsUnit, count: current))")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
+                        .frame(minWidth: 96)
+                }
+                .accessibilityLabel("Choisir le nombre de portions")
+                Button {
+                    servingsOverride = min(999, current + 1)
+                } label: {
+                    Image(systemName: "plus").frame(width: 40, height: 40)
+                }
+                .accessibilityLabel("Une portion de plus")
+                if current != r.servings {
+                    Button {
+                        servingsOverride = nil
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise").frame(width: 40, height: 40)
+                    }
+                    .accessibilityLabel("Revenir aux quantités de la recette")
+                }
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 6)
+            .glassCard(24)
+            if current != r.servings {
+                Text("Quantités recalculées pour \(current) \(ServingUnit.label(r.servingsUnit, count: current)). Le PDF exporté garde la recette d’origine (\(r.servingsText)).")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
             VStack(spacing: 0) {
                 ForEach(r.ingredients) { ing in
                     HStack {
                         Text(ing.name).foregroundStyle(Theme.ink)
                         Spacer()
-                        Text(ing.display()).foregroundStyle(Theme.muted)
+                        Text(ing.display(factor: factor)).foregroundStyle(Theme.muted)
                     }
                     .padding(.vertical, 10)
                     Divider()

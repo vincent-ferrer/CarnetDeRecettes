@@ -19,6 +19,7 @@ struct Recipe: Codable, Identifiable, Hashable {
     var category: String = ""
     var tags: [String] = []
     var servings: Int = 4
+    var servingsUnit: String = "personne"
     var prepMinutes: Int = 0
     var cookMinutes: Int = 0
     var ingredients: [Ingredient] = []
@@ -27,14 +28,70 @@ struct Recipe: Codable, Identifiable, Hashable {
     var isFavorite: Bool = false
     var photoFile: String? = nil
     var modifiedAt: Date = Date.nowTruncated
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, category, tags, servings, servingsUnit, prepMinutes, cookMinutes
+        case ingredients, steps, notes, isFavorite, photoFile, modifiedAt
+    }
+}
+
+// Lecture tolérante : les anciennes données (sans unité de portions) restent lisibles.
+extension Recipe {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? ""
+        tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
+        servings = try c.decodeIfPresent(Int.self, forKey: .servings) ?? 4
+        servingsUnit = try c.decodeIfPresent(String.self, forKey: .servingsUnit) ?? "personne"
+        prepMinutes = try c.decodeIfPresent(Int.self, forKey: .prepMinutes) ?? 0
+        cookMinutes = try c.decodeIfPresent(Int.self, forKey: .cookMinutes) ?? 0
+        ingredients = try c.decodeIfPresent([Ingredient].self, forKey: .ingredients) ?? []
+        steps = try c.decodeIfPresent([RecipeStep].self, forKey: .steps) ?? []
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        isFavorite = try c.decodeIfPresent(Bool.self, forKey: .isFavorite) ?? false
+        photoFile = try c.decodeIfPresent(String.self, forKey: .photoFile)
+        modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? Date.nowTruncated
+    }
 }
 
 struct BackupFile: Codable {
     var version: Int = 1
     var exportedAt: Date = Date.nowTruncated
     var categories: [String] = []
+    var servingUnits: [String] = []
     var recipes: [Recipe] = []
     var photos: [String: String] = [:]
+
+    enum CodingKeys: String, CodingKey {
+        case version, exportedAt, categories, servingUnits, recipes, photos
+    }
+}
+
+extension BackupFile {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        exportedAt = try c.decodeIfPresent(Date.self, forKey: .exportedAt) ?? Date.nowTruncated
+        categories = try c.decodeIfPresent([String].self, forKey: .categories) ?? []
+        servingUnits = try c.decodeIfPresent([String].self, forKey: .servingUnits) ?? []
+        recipes = try c.decodeIfPresent([Recipe].self, forKey: .recipes) ?? []
+        photos = try c.decodeIfPresent([String: String].self, forKey: .photos) ?? [:]
+    }
+}
+
+/// Unités de portions (« personne », « part », « biscuit »…), au singulier.
+enum ServingUnit {
+    static let defaults = ["personne", "part", "biscuit"]
+
+    static func label(_ unit: String, count: Int) -> String {
+        let u = unit.trimmed.isEmpty ? "personne" : unit.trimmed
+        if count > 1, let last = u.last, !"sxz".contains(last) { return u + "s" }
+        return u
+    }
 }
 
 extension Date {
@@ -110,9 +167,10 @@ extension Ingredient {
 extension Recipe {
     var idString: String { id.uuidString.replacingOccurrences(of: "-", with: "").lowercased() }
     var shortID: String { String(idString.prefix(8)) }
+    var servingsText: String { "\(servings) \(ServingUnit.label(servingsUnit, count: servings))" }
 
     var metaLine: String {
-        var parts = [category.isEmpty ? "Sans catégorie" : category, "\(servings) pers."]
+        var parts = [category.isEmpty ? "Sans catégorie" : category, servingsText]
         let total = prepMinutes + cookMinutes
         if total > 0 { parts.append(durationText(total)) }
         return parts.joined(separator: " · ")

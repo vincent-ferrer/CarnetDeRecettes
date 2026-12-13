@@ -5,6 +5,7 @@ struct CookingView: View {
     @EnvironmentObject private var timers: TimerManager
     @Environment(\.dismiss) private var dismiss
     let recipeID: UUID
+    var initialServings: Int? = nil
 
     @State private var index = 0
     @State private var servings = 0
@@ -52,7 +53,7 @@ struct CookingView: View {
         .screenBackground()
         .sheet(isPresented: $showIngredients) { ingredientsSheet(r) }
         .onAppear {
-            if servings == 0 { servings = r.servings }
+            if servings == 0 { servings = initialServings ?? r.servings }
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
@@ -169,7 +170,7 @@ struct CookingView: View {
         NavigationStack {
             List {
                 Section {
-                    Stepper("Pour \(servings) personnes", value: $servings, in: 1...50)
+                    Stepper("Pour \(servings) \(ServingUnit.label(r.servingsUnit, count: servings))", value: $servings, in: 1...999)
                 }
                 Section {
                     ForEach(r.ingredients) { ing in

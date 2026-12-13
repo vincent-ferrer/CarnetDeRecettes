@@ -50,3 +50,33 @@ struct PDFPreviewScreen: View {
         }
     }
 }
+
+/// Ligne avec saisie directe d'un nombre (précision à l'unité) et boutons +/- par pas.
+struct NumberStepperRow: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    var step: Int = 1
+    var suffix: String = ""
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title)
+            Spacer()
+            TextField("0", value: $value, format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 64)
+                .accessibilityLabel(title)
+            if !suffix.isEmpty {
+                Text(suffix).foregroundStyle(Theme.muted)
+            }
+            Stepper("", value: $value, in: range, step: step)
+                .labelsHidden()
+        }
+        .onChange(of: value) { _, newValue in
+            let clamped = min(max(newValue, range.lowerBound), range.upperBound)
+            if clamped != newValue { value = clamped }
+        }
+    }
+}

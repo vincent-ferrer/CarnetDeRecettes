@@ -206,7 +206,7 @@ final class PDFComposer {
 
         // Personnes et temps
         let cols: [(String, String)] = [
-            ("\(r.servings)", "personnes"),
+            ("\(r.servings)", ServingUnit.label(r.servingsUnit, count: r.servings)),
             (durationText(r.prepMinutes), "préparation"),
             (durationText(r.cookMinutes), "cuisson")
         ]
@@ -269,10 +269,7 @@ final class PDFComposer {
 
     func stepBlock(_ number: Int, _ step: RecipeStep, width: CGFloat) -> PDFBlock {
         let textW = width - 30
-        let text = NSMutableAttributedString(attributedString: attr(step.text, font: PDFFont.serif(12), lineSpacing: 3))
-        if let m = step.timerMinutes {
-            text.append(attr("   ·  minuteur " + durationText(m), font: PDFFont.serif(10, .regular, italic: true), color: PDFColors.muted))
-        }
+        let text = attr(step.text, font: PDFFont.serif(12), lineSpacing: 3)
         let numberAttr = attr("\(number)", font: UIFont.systemFont(ofSize: 10, weight: .semibold), color: PDFColors.sageDark, align: .center)
         let h = max(22, height(text, width: textW)) + 10
         return PDFBlock(height: h) { x, yy in

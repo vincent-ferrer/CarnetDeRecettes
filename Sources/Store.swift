@@ -4,6 +4,7 @@ import UIKit
 private struct StoreData: Codable {
     var categories: [String]
     var recipes: [Recipe]
+    var servingUnits: [String]?
 }
 
 enum ConflictChoice { case keepApp, takeFile }
@@ -35,6 +36,7 @@ struct ImportAnalysis: Identifiable {
 final class RecipeStore: ObservableObject {
     @Published var recipes: [Recipe] = []
     @Published var categories: [String] = ["Entrée", "Apéritif", "Plat", "Dessert"]
+    @Published var servingUnits: [String] = ServingUnit.defaults
 
     private static let imageCache = NSCache<NSString, UIImage>()
 
@@ -67,10 +69,11 @@ final class RecipeStore: ObservableObject {
               let stored = try? makeDecoder().decode(StoreData.self, from: data) else { return }
         recipes = stored.recipes
         categories = stored.categories.isEmpty ? categories : stored.categories
+        if let units = stored.servingUnits, !units.isEmpty { servingUnits = units }
     }
 
     func save() {
-        let stored = StoreData(categories: categories, recipes: recipes)
+        let stored = StoreData(categories: categories, recipes: recipes, servingUnits: servingUnits)
         if let data = try? makeEncoder().encode(stored) {
             try? data.write(to: dataURL, options: .atomic)
         }
@@ -82,6 +85,7 @@ final class RecipeStore: ObservableObject {
         var r = recipe
         r.modifiedAt = Date.nowTruncated
         ensureCategory(r.category)
+        ensureServingUnit(r.servingsUnit)
         if let i = recipes.firstIndex(where: { $0.id == r.id }) {
             recipes[i] = r
         } else {
@@ -157,6 +161,39 @@ final class RecipeStore: ObservableObject {
             recipes[k].category = target
         }
         categories.removeAll { $0 == name }
+        save()
+    }
+
+    // MARK: - Unités de portions
+
+    func ensureServingUnit(_ name: String) {
+        let n = name.trimmed
+        guard !n.isEmpty, !servingUnits.contains(where: { $0.folded == n.folded }) else { return }
+        servingUnits.append(n)
+    }
+
+    func addServingUnit(_ name: String) {
+        ensureServingUnit(name)
+        save()
+    }
+
+    func renameServingUnit(_ old: String, to new: String) {
+        let n = new.trimmed
+        guard !n.isEmpty, let i = servingUnits.firstIndex(of: old) else { return }
+        if n != old && servingUnits.contains(where: { $0.folded == n.folded }) { return }
+        servingUnits[i] = n
+        for k in recipes.indices where recipes[k].servingsUnit == old {
+            recipes[k].servingsUnit = n
+        }
+        save()
+    }
+
+    func deleteServingUnit(_ name: String, moveTo target: String) {
+        guard servingUnits.count > 1, name != target, servingUnits.contains(target) else { return }
+        for k in recipes.indices where recipes[k].servingsUnit == name {
+            recipes[k].servingsUnit = target
+        }
+        servingUnits.removeAll { $0 == name }
         save()
     }
 
@@ -240,7 +277,7 @@ final class RecipeStore: ObservableObject {
                 photos[f] = d.base64EncodedString()
             }
         }
-        let backup = BackupFile(version: 1, exportedAt: Date.nowTruncated, categories: categories, recipes: recipes, photos: photos)
+        let backup = BackupFile(version: 1, exportedAt: Date.nowTruncated, categories: categories, servingUnits: servingUnits, recipes: recipes, photos: photos)
         return try makeEncoder().encode(backup)
     }
 
@@ -272,7 +309,7 @@ final class RecipeStore: ObservableObject {
         if a.title != b.title { d.append("titre") }
         if a.category != b.category { d.append("catégorie") }
         if a.tags != b.tags { d.append("étiquettes") }
-        if a.servings != b.servings { d.append("personnes") }
+        if a.servings != b.servings || a.servingsUnit != b.servingsUnit { d.append("portions") }
         if a.prepMinutes != b.prepMinutes || a.cookMinutes != b.cookMinutes { d.append("temps") }
         let ia = a.ingredients.map { [$0.quantity, $0.unit, $0.name] }
         let ib = b.ingredients.map { [$0.quantity, $0.unit, $0.name] }
@@ -333,6 +370,8 @@ final class RecipeStore: ObservableObject {
                 ignored += 1
             }
         }
+        for u in analysis.backup.servingUnits { ensureServingUnit(u) }
+        for r in recipes { ensureServingUnit(r.servingsUnit) }
         cleanupOrphanPhotos()
         save()
         return "\(added) recette(s) ajoutée(s), \(updated) mise(s) à jour, \(ignored) ignorée(s)."

@@ -23,6 +23,7 @@ struct SettingsView: View {
                 Section("Organisation") {
                     NavigationLink("Catégories") { CategoriesView() }
                     NavigationLink("Étiquettes") { TagsView() }
+                    NavigationLink("Unités de portions") { ServingUnitsView() }
                 }
                 Section {
                     Button {
@@ -40,6 +41,9 @@ struct SettingsView: View {
                 } footer: {
                     Text("Le fichier exporté peut être réimporté tel quel, par exemple sur un nouveau téléphone. Faites des sauvegardes régulières.")
                 }
+                Section("À propos") {
+                    LabeledContent("Version", value: appVersion)
+                }
             }
             .scrollContentBackground(.hidden)
             .screenBackground()
@@ -47,7 +51,7 @@ struct SettingsView: View {
             .sheet(item: $shareItem) { item in
                 ShareSheet(items: [item.url])
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in
                 handleImport(result)
             }
             .sheet(item: $analysis) { a in
@@ -59,6 +63,12 @@ struct SettingsView: View {
                 Text(message ?? "")
             }
         }
+    }
+
+    private var appVersion: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(v) (compilation \(b))"
     }
 
     private func exportBackup() {
@@ -151,6 +161,86 @@ struct CategoriesView: View {
             Button("Annuler", role: .cancel) { deleting = nil }
         } message: {
             Text("La catégorie est obligatoire : choisissez où déplacer ses recettes avant de la supprimer.")
+        }
+    }
+}
+
+struct ServingUnitsView: View {
+    @EnvironmentObject private var store: RecipeStore
+    @State private var addingNew = false
+    @State private var newName = ""
+    @State private var renaming: String?
+    @State private var renameText = ""
+    @State private var deleting: String?
+
+    private func count(_ u: String) -> Int {
+        store.recipes.filter { $0.servingsUnit == u }.count
+    }
+
+    private func requestDelete(_ u: String) {
+        if count(u) == 0 {
+            if let target = store.servingUnits.first(where: { $0 != u }) {
+                store.deleteServingUnit(u, moveTo: target)
+            }
+        } else {
+            deleting = u
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(store.servingUnits, id: \.self) { u in
+                    HStack {
+                        Text(u).foregroundStyle(Theme.ink)
+                        Spacer()
+                        Text("\(count(u))").foregroundStyle(Theme.muted)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        renaming = u
+                        renameText = u
+                    }
+                    .swipeActions {
+                        if store.servingUnits.count > 1 {
+                            Button("Supprimer", role: .destructive) { requestDelete(u) }
+                        }
+                    }
+                }
+                Button("Ajouter une unité") { addingNew = true }
+            } footer: {
+                Text("Écrivez les unités au singulier (personne, part, biscuit…) : un « s » est ajouté automatiquement au pluriel.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .screenBackground()
+        .navigationTitle("Unités de portions")
+        .alert("Nouvelle unité", isPresented: $addingNew) {
+            TextField("Nom", text: $newName)
+            Button("Ajouter") {
+                store.addServingUnit(newName)
+                newName = ""
+            }
+            Button("Annuler", role: .cancel) { newName = "" }
+        }
+        .alert("Renommer l’unité", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Nom", text: $renameText)
+            Button("Enregistrer") {
+                if let old = renaming { store.renameServingUnit(old, to: renameText) }
+                renaming = nil
+            }
+            Button("Annuler", role: .cancel) { renaming = nil }
+        }
+        .confirmationDialog("Déplacer les recettes vers…", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            ForEach(store.servingUnits.filter { $0 != deleting }, id: \.self) { target in
+                Button(target) {
+                    if let d = deleting { store.deleteServingUnit(d, moveTo: target) }
+                    deleting = nil
+                }
+            }
+            Button("Annuler", role: .cancel) { deleting = nil }
+        } message: {
+            Text("Cette unité est utilisée par des recettes : choisissez celle qui la remplace.")
         }
     }
 }

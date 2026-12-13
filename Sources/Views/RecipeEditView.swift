@@ -12,6 +12,8 @@ struct RecipeEditView: View {
     @State private var showNewCategory = false
     @State private var newCategoryName = ""
     @State private var newTag = ""
+    @State private var showNewUnit = false
+    @State private var newUnitName = ""
     private let isNew: Bool
 
     private let baseUnits = ["", "g", "kg", "ml", "cl", "l", "c. à café", "c. à soupe", "tasse", "pincée", "gousse(s)", "tranche(s)", "pièce(s)", "bouquet", "sachet"]
@@ -23,6 +25,10 @@ struct RecipeEditView: View {
 
     private var canSave: Bool {
         !draft.title.trimmed.isEmpty && !draft.category.isEmpty
+    }
+
+    private var unitChoices: [String] {
+        store.servingUnits.contains(draft.servingsUnit) ? store.servingUnits : store.servingUnits + [draft.servingsUnit]
     }
 
     private var currentImage: UIImage? {
@@ -50,10 +56,22 @@ struct RecipeEditView: View {
                 } header: {
                     Text("Catégorie (obligatoire)")
                 }
-                Section("Temps et portions") {
-                    Stepper("Personnes : \(draft.servings)", value: $draft.servings, in: 1...50)
-                    Stepper("Préparation : \(durationText(draft.prepMinutes))", value: $draft.prepMinutes, in: 0...600, step: 5)
-                    Stepper("Cuisson : \(durationText(draft.cookMinutes))", value: $draft.cookMinutes, in: 0...600, step: 5)
+                Section {
+                    NumberStepperRow(title: "Quantité", value: $draft.servings, range: 1...999)
+                    Picker("Unité", selection: $draft.servingsUnit) {
+                        ForEach(unitChoices, id: \.self) { u in
+                            Text(u).tag(u)
+                        }
+                    }
+                    Button("Nouvelle unité…") { showNewUnit = true }
+                } header: {
+                    Text("Portions")
+                } footer: {
+                    Text("Les quantités des ingrédients correspondent à ces portions. Le PDF utilise toujours cette valeur de référence.")
+                }
+                Section("Temps") {
+                    NumberStepperRow(title: "Préparation", value: $draft.prepMinutes, range: 0...1440, step: 5, suffix: "min")
+                    NumberStepperRow(title: "Cuisson", value: $draft.cookMinutes, range: 0...1440, step: 5, suffix: "min")
                 }
                 ingredientsSection
                 stepsSection
@@ -88,6 +106,21 @@ struct RecipeEditView: View {
                     newCategoryName = ""
                 }
                 Button("Annuler", role: .cancel) { newCategoryName = "" }
+            }
+            .alert("Nouvelle unité de portions", isPresented: $showNewUnit) {
+                TextField("Ex. : biscuit (au singulier)", text: $newUnitName)
+                Button("Ajouter") {
+                    let n = newUnitName.trimmed
+                    if !n.isEmpty {
+                        store.ensureServingUnit(n)
+                        store.save()
+                        if let existing = store.servingUnits.first(where: { $0.folded == n.folded }) {
+                            draft.servingsUnit = existing
+                        }
+                    }
+                    newUnitName = ""
+                }
+                Button("Annuler", role: .cancel) { newUnitName = "" }
             }
             .onChange(of: photoItem) { _, item in
                 guard let item = item else { return }
