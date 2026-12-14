@@ -34,11 +34,16 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let img = store.photoImage(for: r) {
-                    Image(uiImage: img)
-                        .resizable()
-                        .scaledToFill()
+                    // La photo est dessinée en surimpression d'un cadre de taille fixe :
+                    // ainsi elle ne peut plus élargir la page et supprimer les marges.
+                    Color.clear
                         .frame(height: 220)
                         .frame(maxWidth: .infinity)
+                        .overlay {
+                            Image(uiImage: img)
+                                .resizable()
+                                .scaledToFill()
+                        }
                         .clipShape(RoundedRectangle(cornerRadius: 22))
                 }
                 Text(r.title)

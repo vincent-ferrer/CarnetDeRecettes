@@ -137,11 +137,14 @@ struct RecipeEditView: View {
     private var photoSection: some View {
         Section("Photo") {
             if let img = currentImage {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFill()
+                Color.clear
                     .frame(height: 170)
                     .frame(maxWidth: .infinity)
+                    .overlay {
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFill()
+                    }
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .listRowInsets(EdgeInsets())
             }

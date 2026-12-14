@@ -226,10 +226,13 @@ struct RecipeRow: View {
     @ViewBuilder
     private var thumbnail: some View {
         if let img = store.photoImage(for: recipe) {
-            Image(uiImage: img)
-                .resizable()
-                .scaledToFill()
+            Color.clear
                 .frame(width: 52, height: 52)
+                .overlay {
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFill()
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         } else {
             RoundedRectangle(cornerRadius: 12)
