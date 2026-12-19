@@ -1,0 +1,49 @@
+name: Flutter — analyse et tests
+
+on:
+  push:
+    paths:
+      - "flutter_app/**"
+      - ".github/workflows/flutter-ci.yml"
+  pull_request:
+    paths:
+      - "flutter_app/**"
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+    steps:
+      - name: Récupérer les fichiers du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Flutter (version stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Afficher les versions
+        run: flutter --version
+
+      - name: Installer les dépendances
+        run: flutter pub get
+
+      - name: Analyse statique
+        run: flutter analyze 2>&1 | tee analyse.log
+
+      - name: Tests unitaires
+        run: flutter test --reporter expanded 2>&1 | tee tests.log
+
+      - name: Conserver les journaux
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-flutter
+          path: |
+            flutter_app/analyse.log
+            flutter_app/tests.log
+          if-no-files-found: ignore
