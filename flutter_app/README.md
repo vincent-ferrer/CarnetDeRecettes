@@ -4,7 +4,8 @@ Migration de l'application Swift vers Flutter.
 
 - **Jalon 1 (validé : analyse et tests au vert sur GitHub)** : socle et règles métier.
 - **Jalon 2a (à vérifier sur GitHub)** : stockage local, photos, contrôleur d'état, sauvegarde et import.
-- **Jalon 2b-1 (à vérifier sur GitHub)** : premières interfaces (thème clair/sombre, liste avec recherche et filtres, onglets, fiche avec recalcul des portions). Pas encore de saisie, de mode cuisine, de réglages ni de PDF.
+- **Jalon 2b-1 (validé : au vert sur GitHub)** : premières interfaces (thème clair/sombre, liste avec recherche et filtres, onglets, fiche avec recalcul des portions). 
+- **Jalon 2b-2 (à vérifier sur GitHub)** : saisie et modification d'une recette (photo, catégorie obligatoire, portions avec unité configurable, temps à la minute avec pas de 5 min, ingrédients et étapes réordonnables, minuteurs, étiquettes, notes). Pas encore de mode cuisine, de réglages ni de PDF.
 
 ## Contenu du jalon 1
 
@@ -19,6 +20,7 @@ Migration de l'application Swift vers Flutter.
 | `lib/storage/file_storage.dart` | Stockage dans un dossier : écriture sûre (fichier temporaire), version précédente conservée en `.bak`, noms de photos contrôlés. |
 | `lib/app/app_controller.dart` | État de l'application : chargement (reprise automatique depuis la version précédente si le fichier est illisible, écritures bloquées sinon), enregistrement, photos, duplication, sauvegarde et import. |
 | `lib/ui/` | Interface (bibliothèque `material_ui`, la version autonome de Material depuis Flutter 3.50) : thème, carte « verre », navigation, liste, fiche. |
+| `lib/services/photo_service.dart` | Choix d'une photo (`image_picker`) et réduction à 1 400 px en JPEG qualité 75 (`image`), comme la version Swift. |
 | `lib/main.dart` | Démarrage : dossier de données de l'appareil (`path_provider`), chargement, lancement. Non adapté au Web pour l'instant. |
 | `test/` | Tests unitaires et tests d'écrans de tout ce qui précède. |
 

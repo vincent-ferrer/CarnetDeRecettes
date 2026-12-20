@@ -1,6 +1,6 @@
-# Matrice de migration — état après le jalon 2b-1
+# Matrice de migration — état après le jalon 2b-2
 
-Les lignes du jalon 1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
+Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
 Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès (journal GitHub), **Validé** = vérifié par le propriétaire.
 
@@ -23,7 +23,8 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Fiche : résumé, ingrédients recalculables, étapes, notes, identifiant copiable, favori, dupliquer, supprimer | `ui/recipe_detail_page.dart` | oui | non | non | Boutons « Modifier », « Cuisiner » et « Exporter en PDF » à venir |
 | Thème clair/sombre, palette, style « verre » (imitation) | `ui/theme.dart`, `ui/glass.dart` | oui | non | non | Le choix Automatique/Clair/Sombre sera dans les réglages |
 | Bandeau « données illisibles » | `ui/home_page.dart` | oui | non | non | |
-| Saisie / édition d'une recette | — | non | non | non | Jalon 2b-2 |
+| Saisie / édition d'une recette : titre, catégorie obligatoire (création possible), portions (quantité + unité configurable, création possible), temps à la minute avec pas de 5 min, ingrédients (quantité libre, unité, réordonnables), étapes (minuteur facultatif, réordonnables), étiquettes avec suggestions, notes | `ui/recipe_edit_page.dart`, `ui/number_stepper.dart` | oui | non | non | Enregistrement : ingrédients sans nom et étapes vides ignorés, comme en Swift |
+| Photo : choix, réduction 1 400 px, JPEG 75 | `services/photo_service.dart` | oui | non | non | Permissions iOS/Android à configurer au jalon 4 |
 | Mode cuisine, minuteurs | — | non | non | non | Jalon 2b-3 |
 | Réglages, sauvegarde et import (écrans) | — | non | non | non | Jalon 2b-4 |
 | Export PDF | — | non | non | non | Jalon 3 |

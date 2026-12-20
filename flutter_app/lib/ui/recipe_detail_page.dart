@@ -6,6 +6,7 @@ import '../domain/quantity.dart';
 import '../domain/recipe_format.dart';
 import 'app_scope.dart';
 import 'glass.dart';
+import 'recipe_edit_page.dart';
 import 'recipe_photo.dart';
 import 'theme.dart';
 
@@ -122,10 +123,16 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
           key: const ValueKey('more-menu'),
           tooltip: 'Plus d’actions',
           onSelected: (value) {
+            if (value == 'edit') {
+              Navigator.of(context).push(
+                MaterialPageRoute<String>(builder: (_) => RecipeEditPage(recipe: recipe)),
+              );
+            }
             if (value == 'duplicate') _duplicate(recipe);
             if (value == 'delete') _confirmDelete(recipe);
           },
           itemBuilder: (context) => const [
+            PopupMenuItem<String>(value: 'edit', child: Text('Modifier')),
             PopupMenuItem<String>(value: 'duplicate', child: Text('Dupliquer')),
             PopupMenuItem<String>(value: 'delete', child: Text('Supprimer')),
           ],

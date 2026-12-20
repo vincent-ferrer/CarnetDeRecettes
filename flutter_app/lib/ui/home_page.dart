@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_scope.dart';
 import 'glass.dart';
+import 'recipe_edit_page.dart';
 import 'recipe_list_page.dart';
 import 'theme.dart';
 
@@ -55,6 +56,20 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+      floatingActionButton: _index == 2
+          ? null
+          : FloatingActionButton(
+              key: const ValueKey('add-recipe'),
+              tooltip: 'Ajouter une recette',
+              backgroundColor: c.sage,
+              foregroundColor: c.onSage,
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<String>(fullscreenDialog: true, builder: (_) => const RecipeEditPage()),
+                );
+              },
+              child: const Icon(Icons.add),
+            ),
       bottomNavigationBar: _GlassNavBar(
         index: _index,
         onChanged: (i) => setState(() => _index = i),
