@@ -1,6 +1,10 @@
 # Carnet de recettes — version Flutter
 
-Migration de l'application Swift vers Flutter. **Jalon 1 : socle et règles métier** (aucune interface pour l'instant).
+Migration de l'application Swift vers Flutter.
+
+- **Jalon 1 (validé : analyse et tests au vert sur GitHub)** : socle et règles métier.
+- **Jalon 2a (à vérifier sur GitHub)** : stockage local, photos, contrôleur d'état, sauvegarde et import.
+- **Jalon 2b-1 (à vérifier sur GitHub)** : premières interfaces (thème clair/sombre, liste avec recherche et filtres, onglets, fiche avec recalcul des portions). Pas encore de saisie, de mode cuisine, de réglages ni de PDF.
 
 ## Contenu du jalon 1
 
@@ -11,7 +15,12 @@ Migration de l'application Swift vers Flutter. **Jalon 1 : socle et règles mét
 | `lib/domain/recipe_format.dart` | Durées, unités de portions (pluriel automatique), identifiant court, ligne de résumé. |
 | `lib/domain/search.dart` | Recherche (nom, ingrédients combinés, étiquettes, identifiant) et filtres de la liste. |
 | `lib/domain/library.dart` | Catégories, unités, étiquettes, doublons, **analyse et application d'un import** (nouvelles, identiques, conflits, doublons possibles). |
-| `test/` | Tests unitaires de tout ce qui précède. |
+| `lib/storage/storage.dart` | Interface de stockage (fichier de données, photos) + stockage en mémoire pour les tests. |
+| `lib/storage/file_storage.dart` | Stockage dans un dossier : écriture sûre (fichier temporaire), version précédente conservée en `.bak`, noms de photos contrôlés. |
+| `lib/app/app_controller.dart` | État de l'application : chargement (reprise automatique depuis la version précédente si le fichier est illisible, écritures bloquées sinon), enregistrement, photos, duplication, sauvegarde et import. |
+| `lib/ui/` | Interface (bibliothèque `material_ui`, la version autonome de Material depuis Flutter 3.50) : thème, carte « verre », navigation, liste, fiche. |
+| `lib/main.dart` | Démarrage : dossier de données de l'appareil (`path_provider`), chargement, lancement. Non adapté au Web pour l'instant. |
+| `test/` | Tests unitaires et tests d'écrans de tout ce qui précède. |
 
 ## Vérifier (GitHub Actions)
 

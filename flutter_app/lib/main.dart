@@ -1,11 +1,18 @@
-import 'package:flutter/widgets.dart';
+import 'dart:io';
 
-/// Point d'entrée provisoire (jalon 1) : l'interface sera reconstruite au jalon 2.
-void main() {
-  runApp(
-    const Directionality(
-      textDirection: TextDirection.ltr,
-      child: Center(child: Text('Carnet de recettes — socle Flutter (jalon 1)')),
-    ),
+import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'app/app_controller.dart';
+import 'storage/file_storage.dart';
+import 'ui/app.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final docs = await getApplicationDocumentsDirectory();
+  final controller = AppController(
+    FileStorage(Directory('${docs.path}${Platform.pathSeparator}Carnet')),
   );
+  await controller.load();
+  runApp(CarnetApp(controller: controller));
 }
