@@ -185,7 +185,7 @@ jobs:
 
   windows:
     name: Windows
-    if: github.event_name == 'push' || ${{ inputs.windows }}
+    if: ${{ inputs.windows }}
     needs: prepare
     runs-on: windows-latest
     env:
