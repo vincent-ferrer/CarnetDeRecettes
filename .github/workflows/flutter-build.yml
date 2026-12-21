@@ -84,9 +84,12 @@ jobs:
 
   android:
     name: Android (APK)
-    if: ${{ inputs.android }}
+    if: github.event_name == 'push' || ${{ inputs.android }}
     needs: prepare
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
     defaults:
       run:
         working-directory: flutter_app
@@ -129,9 +132,12 @@ jobs:
 
   ios:
     name: iOS (IPA non signé)
-    if: github.event_name == 'push' || ${{ inputs.ios }}
+    if: ${{ inputs.ios }}
     needs: prepare
     runs-on: macos-26
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
     defaults:
       run:
         working-directory: flutter_app
@@ -182,6 +188,9 @@ jobs:
     if: github.event_name == 'push' || ${{ inputs.windows }}
     needs: prepare
     runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
     defaults:
       run:
         working-directory: flutter_app
