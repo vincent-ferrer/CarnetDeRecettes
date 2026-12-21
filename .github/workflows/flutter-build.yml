@@ -1,6 +1,10 @@
 name: Flutter — compiler les versions
 
-on:  
+on: 
+  push:
+    paths:
+        - "flutter_app/**"
+        - ".github/workflows/**"
   workflow_dispatch:
     inputs:
       version:
@@ -25,24 +29,52 @@ permissions:
   contents: write
 
 env:
-  VERSION: ${{ inputs.version }}
-  TAG: flutter-v${{ inputs.version }}
   BUILD: ${{ github.run_number }}
 
 jobs:
   prepare:
     name: Préparer la release
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.init.outputs.version }}
+      tag: ${{ steps.init.outputs.tag }}
+      android: ${{ steps.init.outputs.android }}
+      ios: ${{ steps.init.outputs.ios }}
+      windows: ${{ steps.init.outputs.windows }}
     steps:
-      - name: Vérifier le numéro de version
+      - name: Déterminer la version et les cibles
+        id: init
         run: |
-          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
-            echo "::error::Numéro de version invalide : « $VERSION ». Utilise des chiffres séparés par des points (ex. 0.1.0)."
-            exit 1
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            ANDROID="${{ inputs.android }}"
+            IOS="${{ inputs.ios }}"
+            WINDOWS="${{ inputs.windows }}"
+          else
+            VERSION="0.1.0-dev.${{ github.run_number }}"
+            ANDROID="true"
+            IOS="true"
+            WINDOWS="true"
           fi
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+              echo "::error::Numéro de version invalide : « $VERSION ». Utilise des chiffres séparés par des points (ex. 0.1.0)."
+              exit 1
+            fi
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=flutter-v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "android=$ANDROID" >> "$GITHUB_OUTPUT"
+          echo "ios=$IOS" >> "$GITHUB_OUTPUT"
+          echo "windows=$WINDOWS" >> "$GITHUB_OUTPUT"
+
       - name: Créer la release si elle n'existe pas
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.init.outputs.version }}
+          TAG: ${{ steps.init.outputs.tag }}
         run: |
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
