@@ -1,10 +1,6 @@
 name: Flutter — compiler les versions
 
 on:  
-  push:
-    paths:
-      - "flutter_app/**"
-      - ".github/workflows/flutter-build.yml"
   workflow_dispatch:
     inputs:
       version:
