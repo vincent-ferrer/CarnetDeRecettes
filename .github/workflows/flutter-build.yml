@@ -1,0 +1,188 @@
+name: Flutter — compiler les versions
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numéro de version (ex. 0.1.0, 0.2.0 ou 1.0.0)"
+        required: true
+        default: "0.1.0"
+        type: string
+      android:
+        description: "Compiler Android (APK)"
+        type: boolean
+        default: true
+      ios:
+        description: "Compiler iOS (IPA non signé)"
+        type: boolean
+        default: true
+      windows:
+        description: "Compiler Windows (dossier zippé)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version }}
+  TAG: flutter-v${{ inputs.version }}
+  BUILD: ${{ github.run_number }}
+
+jobs:
+  prepare:
+    name: Préparer la release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier le numéro de version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::Numéro de version invalide : « $VERSION ». Utilise des chiffres séparés par des points (ex. 0.1.0)."
+            exit 1
+          fi
+      - name: Créer la release si elle n'existe pas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Carnet de recettes (Flutter) v$VERSION" \
+              --notes "Version $VERSION · compilation n° $BUILD · versions non signées pour installation personnelle."
+          fi
+
+  android:
+    name: Android (APK)
+    if: ${{ inputs.android }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Générer le dossier Android
+        run: |
+          flutter --version
+          flutter create --platforms=android --org app.carnetderecettes --project-name carnet_de_recettes .
+          sed -i 's/android:label="[^"]*"/android:label="Carnet de recettes"/' android/app/src/main/AndroidManifest.xml
+          flutter pub get
+      - name: Compiler
+        run: |
+          set -o pipefail
+          flutter build apk --release --build-name "$VERSION" --build-number "$BUILD" 2>&1 | tee build.log
+      - name: Publier dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILE="Carnet-de-recettes-v${VERSION}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$FILE"
+          ls -lh "$FILE"
+          gh release upload "$TAG" "$FILE" --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Conserver le journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-android
+          path: flutter_app/build.log
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS (IPA non signé)
+    if: ${{ inputs.ios }}
+    needs: prepare
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: flutter_app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choisir la version d'Xcode la plus récente
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Xcode choisi : $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Générer le dossier iOS
+        run: |
+          flutter --version
+          flutter create --platforms=ios --org app.carnetderecettes --project-name carnet_de_recettes .
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Carnet de recettes'" ios/Runner/Info.plist
+          flutter pub get
+      - name: Compiler sans signature
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign --build-name "$VERSION" --build-number "$BUILD" 2>&1 | tee build.log
+      - name: Fabriquer le fichier IPA
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry "Carnet-de-recettes-v${VERSION}.ipa" Payload
+          ls -lh Carnet-de-recettes-v*.ipa
+      - name: Publier dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "Carnet-de-recettes-v${VERSION}.ipa" --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Conserver le journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-ios
+          path: flutter_app/build.log
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows
+    if: ${{ inputs.windows }}
+    needs: prepare
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: flutter_app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Générer le dossier Windows
+        run: |
+          flutter --version
+          flutter create --platforms=windows --org app.carnetderecettes --project-name carnet_de_recettes .
+          sed -i 's/L"carnet_de_recettes"/L"Carnet de recettes"/' windows/runner/main.cpp
+          flutter pub get
+      - name: Compiler
+        run: |
+          set -o pipefail
+          flutter build windows --release --build-name "$VERSION" --build-number "$BUILD" 2>&1 | tee build.log
+      - name: Zipper le dossier de l'application
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "Carnet-de-recettes-v$env:VERSION-windows.zip" -Force
+          Get-Item "Carnet-de-recettes-v$env:VERSION-windows.zip" | Select-Object Name, Length
+      - name: Publier dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "Carnet-de-recettes-v${VERSION}-windows.zip" --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Conserver le journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journal-windows
+          path: flutter_app/build.log
+          if-no-files-found: ignore

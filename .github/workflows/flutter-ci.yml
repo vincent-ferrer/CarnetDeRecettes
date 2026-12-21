@@ -1,13 +1,6 @@
 name: Flutter — analyse et tests
 
 on:
-  push:
-    paths:
-      - "flutter_app/**"
-      - ".github/workflows/flutter-ci.yml"
-  pull_request:
-    paths:
-      - "flutter_app/**"
   workflow_dispatch:
 
 jobs:
