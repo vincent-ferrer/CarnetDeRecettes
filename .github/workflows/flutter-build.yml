@@ -84,7 +84,7 @@ jobs:
 
   android:
     name: Android (APK)
-    if: github.event_name == 'push' || ${{ inputs.android }}
+    if: ${{ inputs.android }}
     needs: prepare
     runs-on: ubuntu-latest
     defaults:
