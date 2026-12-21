@@ -84,7 +84,7 @@ jobs:
 
   android:
     name: Android (APK)
-    if: ${{ inputs.android }}
+    if: github.event_name == 'push' || ${{ inputs.android }}
     needs: prepare
     runs-on: ubuntu-latest
     defaults:
@@ -129,7 +129,7 @@ jobs:
 
   ios:
     name: iOS (IPA non signé)
-    if: ${{ inputs.ios }}
+    if: github.event_name == 'push' || ${{ inputs.ios }}
     needs: prepare
     runs-on: macos-26
     defaults:
@@ -179,7 +179,7 @@ jobs:
 
   windows:
     name: Windows
-    if: ${{ inputs.windows }}
+    if: github.event_name == 'push' || ${{ inputs.windows }}
     needs: prepare
     runs-on: windows-latest
     defaults:
