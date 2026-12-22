@@ -25,6 +25,13 @@ void main() {
     });
   });
 
+  group('formatDateFr', () {
+    test('date lisible', () {
+      expect(formatDateFr(DateTime(2026, 12, 3, 12)), '3 déc. 2026');
+      expect(formatDateFr(DateTime(2026, 3, 15, 12)), '15 mars 2026');
+    });
+  });
+
   group('ServingUnit.label', () {
     test('pluriel automatique', () {
       expect(ServingUnit.label('personne', 1), 'personne');

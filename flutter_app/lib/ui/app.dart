@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../app/app_controller.dart';
 import '../app/timer_service.dart';
 import '../domain/settings.dart';
+import '../services/app_info.dart';
+import '../services/file_service.dart';
 import '../services/photo_service.dart';
 import '../services/screen_awake.dart';
 import 'app_scope.dart';
@@ -15,12 +17,16 @@ class CarnetApp extends StatefulWidget {
     required this.controller,
     this.photoService = const UnavailablePhotoService(),
     this.screenAwake = const NoScreenAwake(),
+    this.files = const UnavailableFileService(),
+    this.appInfo = const UnknownAppInfo(),
     this.timers,
   });
 
   final AppController controller;
   final PhotoService photoService;
   final ScreenAwake screenAwake;
+  final FileService files;
+  final AppInfo appInfo;
 
   /// Minuteurs ; créés automatiquement si non fournis.
   final TimerService? timers;
@@ -51,6 +57,8 @@ class _CarnetAppState extends State<CarnetApp> {
       photos: widget.photoService,
       screenAwake: widget.screenAwake,
       timers: _timers,
+      files: widget.files,
+      appInfo: widget.appInfo,
       child: ListenableBuilder(
         listenable: widget.controller,
         builder: (context, _) => MaterialApp(

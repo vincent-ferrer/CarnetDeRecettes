@@ -1,5 +1,16 @@
 import 'models.dart';
 
+const List<String> _months = [
+  'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
+  'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
+];
+
+/// Date lisible en français, par exemple « 3 déc. 2026 ».
+String formatDateFr(DateTime d) {
+  final local = d.toLocal();
+  return '${local.day} ${_months[local.month - 1]} ${local.year}';
+}
+
 String durationText(int minutes) {
   if (minutes <= 0) return '—';
   final h = minutes ~/ 60;

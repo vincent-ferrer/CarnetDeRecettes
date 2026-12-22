@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app_controller.dart';
+import 'services/app_info.dart';
+import 'services/file_service.dart';
 import 'services/photo_service.dart';
 import 'services/screen_awake.dart';
 import 'storage/file_storage.dart';
@@ -20,5 +22,7 @@ Future<void> main() async {
     controller: controller,
     photoService: ImagePickerPhotoService(),
     screenAwake: const WakelockScreenAwake(),
+    files: const FilePickerFileService(),
+    appInfo: const PackageAppInfo(),
   ));
 }

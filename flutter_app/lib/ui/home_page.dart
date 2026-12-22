@@ -4,6 +4,7 @@ import 'app_scope.dart';
 import 'glass.dart';
 import 'recipe_edit_page.dart';
 import 'recipe_list_page.dart';
+import 'settings_page.dart';
 import 'theme.dart';
 
 class HomePage extends StatefulWidget {
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
               children: const [
                 RecipeListPage(favoritesOnly: false),
                 RecipeListPage(favoritesOnly: true),
-                _SettingsPlaceholder(),
+                SettingsPage(),
               ],
             ),
           ),
@@ -73,22 +74,6 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: _GlassNavBar(
         index: _index,
         onChanged: (i) => setState(() => _index = i),
-      ),
-    );
-  }
-}
-
-class _SettingsPlaceholder extends StatelessWidget {
-  const _SettingsPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Text(
-          'Les réglages arrivent à l’étape suivante.',
-          style: TextStyle(color: AppColors.of(context).muted),
-        ),
       ),
     );
   }

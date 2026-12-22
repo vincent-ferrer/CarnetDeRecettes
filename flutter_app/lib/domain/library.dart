@@ -166,6 +166,14 @@ class Library {
     }
   }
 
+  /// Déplace une catégorie : [newIndex] est la position finale après retrait.
+  void moveCategory(int oldIndex, int newIndex) {
+    if (oldIndex < 0 || oldIndex >= categories.length) return;
+    final target = newIndex < 0 ? 0 : (newIndex >= categories.length ? categories.length - 1 : newIndex);
+    final item = categories.removeAt(oldIndex);
+    categories.insert(target, item);
+  }
+
   void deleteCategory(String name, {required String moveTo}) {
     if (categories.length <= 1 || name == moveTo || !categories.contains(moveTo)) return;
     for (var k = 0; k < recipes.length; k++) {

@@ -1,4 +1,4 @@
-# Matrice de migration — état après le jalon 2b-3
+# Matrice de migration — état après le jalon 2b-4
 
 Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
@@ -28,7 +28,10 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Mode cuisine : une étape à la fois, progression, texte réglable (18 à 40, enregistré), écran allumé, ingrédients cochables, recalcul des portions (reprise du choix de la fiche) | `ui/cooking_page.dart` | oui | non | non | |
 | Minuteurs multiples avec décompte, arrêt, « Terminé » | `app/timer_service.dart` | oui | non | non | Décompte seulement application ouverte |
 | Notifications de fin de minuteur | — | non | non | non | Lot suivant (autorisations Android/iOS à configurer) |
-| Réglages : modèle et enregistrement (apparence, taille du texte) | `domain/settings.dart` | oui | non | non | Écran des réglages : jalon 2b-4 |
-| Réglages, sauvegarde et import (écrans) | — | non | non | non | Jalon 2b-4 |
+| Réglages : apparence (automatique/clair/sombre), taille du texte du mode cuisine | `domain/settings.dart`, `ui/settings_page.dart` | oui | non | non | |
+| Gestion des catégories (ajout, renommage, suppression avec déplacement, ordre), étiquettes, unités de portions | `ui/manage_pages.dart` | oui | non | non | |
+| Export d'une sauvegarde (JSON identique à la version Swift, photos comprises) | `ui/backup_flow.dart`, `services/file_service.dart` | oui | non | non | Sur le Web : à vérifier au jalon 4 |
+| Import : analyse, conflits, doublons possibles, résumé | `ui/backup_flow.dart`, `ui/import_review_page.dart` | oui | non | non | Reprise des recettes de l'app Swift à tester avec un vrai fichier |
+| Numéro de version affiché | `services/app_info.dart` | oui | non | non | |
 | Export PDF | — | non | non | non | Jalon 3 |
 | Connexion Google, synchronisation Drive | — | non | non | non | Jalons 6 à 8 |

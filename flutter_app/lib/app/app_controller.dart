@@ -228,6 +228,8 @@ class AppController extends ChangeNotifier {
 
   Future<void> renameCategory(String old, String to) => _change(() => library.renameCategory(old, to));
 
+  Future<void> moveCategory(int oldIndex, int newIndex) => _change(() => library.moveCategory(oldIndex, newIndex));
+
   Future<void> deleteCategory(String name, {required String moveTo}) =>
       _change(() => library.deleteCategory(name, moveTo: moveTo));
 

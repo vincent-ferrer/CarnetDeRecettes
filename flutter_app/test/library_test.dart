@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
+  libraryOrderTests();
   group('Library : recettes', () {
     test('upsert crée la catégorie et l\'unité manquantes, et date la modification', () {
       final lib = Library();
@@ -184,6 +185,20 @@ void main() {
       expect(second.conflicts, isEmpty);
       lib.apply(second);
       expect(lib.recipes, hasLength(count));
+    });
+  });
+}
+
+void libraryOrderTests() {
+  group('Library : ordre des catégories', () {
+    test('moveCategory', () {
+      final lib = Library();
+      lib.moveCategory(0, 2);
+      expect(lib.categories, ['Apéritif', 'Plat', 'Entrée', 'Dessert']);
+      lib.moveCategory(3, 0);
+      expect(lib.categories, ['Dessert', 'Apéritif', 'Plat', 'Entrée']);
+      lib.moveCategory(9, 0);
+      expect(lib.categories, ['Dessert', 'Apéritif', 'Plat', 'Entrée']);
     });
   });
 }
