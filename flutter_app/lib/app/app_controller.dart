@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/library.dart';
 import '../domain/models.dart';
+import '../domain/settings.dart';
 import '../domain/uuid.dart';
 import '../storage/storage.dart';
 
@@ -29,6 +30,7 @@ class AppController extends ChangeNotifier {
 
   final AppStorage storage;
   Library library = Library();
+  AppSettings settings = const AppSettings();
 
   bool loaded = false;
 
@@ -81,8 +83,30 @@ class AppController extends ChangeNotifier {
       }
     }
     library = lib ?? Library();
+    settings = await _loadSettings();
     loaded = true;
     notifyListeners();
+  }
+
+  Future<AppSettings> _loadSettings() async {
+    try {
+      final text = await storage.readSettings();
+      if (text == null) return const AppSettings();
+      final decoded = jsonDecode(text);
+      if (decoded is Map<String, dynamic>) return AppSettings.fromJson(decoded);
+    } on FormatException {
+      // Réglages illisibles : valeurs par défaut.
+    } on Exception {
+      // Lecture impossible : valeurs par défaut.
+    }
+    return const AppSettings();
+  }
+
+  /// Enregistre les réglages (fichier séparé, jamais bloqué par un problème de données).
+  Future<void> updateSettings(AppSettings s) async {
+    settings = s;
+    notifyListeners();
+    await storage.writeSettings(jsonEncode(s.toJson()));
   }
 
   /// Après confirmation explicite de l'utilisateur : repart d'une bibliothèque

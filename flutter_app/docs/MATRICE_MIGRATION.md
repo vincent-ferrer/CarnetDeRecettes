@@ -1,4 +1,4 @@
-# Matrice de migration — état après le jalon 2b-2
+# Matrice de migration — état après le jalon 2b-3
 
 Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
@@ -25,7 +25,10 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Bandeau « données illisibles » | `ui/home_page.dart` | oui | non | non | |
 | Saisie / édition d'une recette : titre, catégorie obligatoire (création possible), portions (quantité + unité configurable, création possible), temps à la minute avec pas de 5 min, ingrédients (quantité libre, unité, réordonnables), étapes (minuteur facultatif, réordonnables), étiquettes avec suggestions, notes | `ui/recipe_edit_page.dart`, `ui/number_stepper.dart` | oui | non | non | Enregistrement : ingrédients sans nom et étapes vides ignorés, comme en Swift |
 | Photo : choix, réduction 1 400 px, JPEG 75 | `services/photo_service.dart` | oui | non | non | Permissions iOS/Android à configurer au jalon 4 |
-| Mode cuisine, minuteurs | — | non | non | non | Jalon 2b-3 |
+| Mode cuisine : une étape à la fois, progression, texte réglable (18 à 40, enregistré), écran allumé, ingrédients cochables, recalcul des portions (reprise du choix de la fiche) | `ui/cooking_page.dart` | oui | non | non | |
+| Minuteurs multiples avec décompte, arrêt, « Terminé » | `app/timer_service.dart` | oui | non | non | Décompte seulement application ouverte |
+| Notifications de fin de minuteur | — | non | non | non | Lot suivant (autorisations Android/iOS à configurer) |
+| Réglages : modèle et enregistrement (apparence, taille du texte) | `domain/settings.dart` | oui | non | non | Écran des réglages : jalon 2b-4 |
 | Réglages, sauvegarde et import (écrans) | — | non | non | non | Jalon 2b-4 |
 | Export PDF | — | non | non | non | Jalon 3 |
 | Connexion Google, synchronisation Drive | — | non | non | non | Jalons 6 à 8 |

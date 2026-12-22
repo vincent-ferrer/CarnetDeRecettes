@@ -13,6 +13,10 @@ abstract class AppStorage {
   /// Remplace le fichier de données en conservant l'ancienne version comme sauvegarde.
   Future<void> writeLibrary(String json);
 
+  /// Réglages de l'application (apparence, taille du texte du mode cuisine), ou `null`.
+  Future<String?> readSettings();
+  Future<void> writeSettings(String json);
+
   Future<Uint8List?> readPhoto(String file);
   Future<void> writePhoto(String file, Uint8List bytes);
   Future<void> deletePhoto(String file);
@@ -37,6 +41,15 @@ class MemoryStorage implements AppStorage {
   String? backup;
   final Map<String, Uint8List> photos = {};
   int libraryWrites = 0;
+  String? settings;
+
+  @override
+  Future<String?> readSettings() async => settings;
+
+  @override
+  Future<void> writeSettings(String json) async {
+    settings = json;
+  }
 
   @override
   Future<String?> readLibrary() async => library;

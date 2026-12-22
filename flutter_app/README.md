@@ -5,7 +5,8 @@ Migration de l'application Swift vers Flutter.
 - **Jalon 1 (validé : analyse et tests au vert sur GitHub)** : socle et règles métier.
 - **Jalon 2a (à vérifier sur GitHub)** : stockage local, photos, contrôleur d'état, sauvegarde et import.
 - **Jalon 2b-1 (validé : au vert sur GitHub)** : premières interfaces (thème clair/sombre, liste avec recherche et filtres, onglets, fiche avec recalcul des portions). 
-- **Jalon 2b-2 (à vérifier sur GitHub)** : saisie et modification d'une recette (photo, catégorie obligatoire, portions avec unité configurable, temps à la minute avec pas de 5 min, ingrédients et étapes réordonnables, minuteurs, étiquettes, notes). Pas encore de mode cuisine, de réglages ni de PDF.
+- **Jalon 2b-2 (validé : au vert sur GitHub)** : saisie et modification d'une recette (photo, catégorie obligatoire, portions avec unité configurable, temps à la minute avec pas de 5 min, ingrédients et étapes réordonnables, minuteurs, étiquettes, notes). Pas encore de mode cuisine, de réglages ni de PDF.
+- **Jalon 2b-3 (à vérifier sur GitHub)** : mode cuisine (étape par étape, texte réglable et enregistré, écran toujours allumé via `wakelock_plus`, ingrédients cochables avec recalcul des portions, plusieurs minuteurs). **Les notifications de fin de minuteur ne sont pas encore faites** : les minuteurs sonnent seulement tant que l'application est ouverte (l'écran reste allumé pendant le mode cuisine).
 
 ## Contenu du jalon 1
 
@@ -21,6 +22,10 @@ Migration de l'application Swift vers Flutter.
 | `lib/app/app_controller.dart` | État de l'application : chargement (reprise automatique depuis la version précédente si le fichier est illisible, écritures bloquées sinon), enregistrement, photos, duplication, sauvegarde et import. |
 | `lib/ui/` | Interface (bibliothèque `material_ui`, la version autonome de Material depuis Flutter 3.50) : thème, carte « verre », navigation, liste, fiche. |
 | `lib/services/photo_service.dart` | Choix d'une photo (`image_picker`) et réduction à 1 400 px en JPEG qualité 75 (`image`), comme la version Swift. |
+| `lib/app/timer_service.dart` | Minuteurs multiples (heure injectable pour les tests) et interface de notification (pas encore branchée). |
+| `lib/services/screen_awake.dart` | Maintien de l'écran allumé. |
+| `lib/domain/settings.dart` | Réglages : apparence (auto/clair/sombre) et taille du texte du mode cuisine. |
+| `lib/ui/cooking_page.dart` | Mode cuisine. |
 | `lib/main.dart` | Démarrage : dossier de données de l'appareil (`path_provider`), chargement, lancement. Non adapté au Web pour l'instant. |
 | `test/` | Tests unitaires et tests d'écrans de tout ce qui précède. |
 

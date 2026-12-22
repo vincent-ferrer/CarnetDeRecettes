@@ -14,6 +14,7 @@ class FileStorage implements AppStorage {
   File get _library => File('${root.path}${_sep}recettes.json');
   File get _backup => File('${root.path}${_sep}recettes.json.bak');
   File get _temp => File('${root.path}${_sep}recettes.json.tmp');
+  File get _settings => File('${root.path}${_sep}reglages.json');
   Directory get _photos => Directory('${root.path}${_sep}Photos');
 
   File _photo(String name) {
@@ -46,6 +47,19 @@ class FileStorage implements AppStorage {
       await _library.copy(_backup.path);
     }
     await _temp.rename(_library.path);
+  }
+
+  @override
+  Future<String?> readSettings() async {
+    final f = _settings;
+    if (!await f.exists()) return null;
+    return f.readAsString();
+  }
+
+  @override
+  Future<void> writeSettings(String json) async {
+    await root.create(recursive: true);
+    await _settings.writeAsString(json, flush: true);
   }
 
   @override

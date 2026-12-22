@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../domain/quantity.dart';
 import '../domain/recipe_format.dart';
 import 'app_scope.dart';
+import 'cooking_page.dart';
 import 'glass.dart';
 import 'recipe_edit_page.dart';
 import 'recipe_photo.dart';
@@ -35,6 +36,26 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final factor = recipe.servings > 0 ? current / recipe.servings : 1.0;
 
     return Scaffold(
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: FilledButton.icon(
+            key: const ValueKey('start-cooking'),
+            onPressed: recipe.steps.isEmpty
+                ? null
+                : () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        fullscreenDialog: true,
+                        builder: (_) => CookingPage(recipeId: recipe.id, initialServings: _servingsOverride),
+                      ),
+                    );
+                  },
+            icon: const Icon(Icons.restaurant),
+            label: const Text('Cuisiner'),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
