@@ -5,6 +5,7 @@ import '../domain/recipe_format.dart';
 import '../domain/search.dart';
 import 'app_scope.dart';
 import 'glass.dart';
+import 'pdf_flow.dart';
 import 'recipe_detail_page.dart';
 import 'recipe_photo.dart';
 import 'theme.dart';
@@ -22,6 +23,14 @@ class _RecipeListPageState extends State<RecipeListPage> {
   String _query = '';
   String? _category;
   String? _tag;
+  bool _selecting = false;
+  final Set<String> _selected = {};
+
+  void _toggleSelection(String id) {
+    setState(() {
+      if (!_selected.remove(id)) _selected.add(id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +51,56 @@ class _RecipeListPageState extends State<RecipeListPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
         children: [
-          Text(widget.favoritesOnly ? 'Favoris' : 'Mes recettes', style: serifStyle(context, 32)),
+          Row(
+            children: [
+              Expanded(
+                child: Text(widget.favoritesOnly ? 'Favoris' : 'Mes recettes', style: serifStyle(context, 32)),
+              ),
+              if (library.recipes.isNotEmpty)
+                IconButton(
+                  key: const ValueKey('select-mode'),
+                  tooltip: _selecting ? 'Terminer la sélection' : 'Sélectionner des recettes',
+                  icon: Icon(_selecting ? Icons.close : Icons.checklist),
+                  onPressed: () => setState(() {
+                    _selecting = !_selecting;
+                    _selected.clear();
+                  }),
+                ),
+            ],
+          ),
+          if (_selecting) ...[
+            const SizedBox(height: 8),
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _selected.isEmpty
+                          ? 'Choisis des recettes'
+                          : '${_selected.length} sélectionnée${_selected.length > 1 ? 's' : ''}',
+                      style: TextStyle(color: c.ink),
+                    ),
+                  ),
+                  TextButton(
+                    key: const ValueKey('select-all'),
+                    onPressed: () => setState(() => _selected.addAll(recipes.map((r) => r.id))),
+                    child: const Text('Tout sélectionner'),
+                  ),
+                  FilledButton(
+                    key: const ValueKey('export-selected'),
+                    onPressed: _selected.isEmpty
+                        ? null
+                        : () => exportRecipesPdf(
+                              context,
+                              library.recipes.where((r) => _selected.contains(r.id)).toList(),
+                            ),
+                    child: const Text('PDF'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           GlassCard(
             radius: 22,
@@ -93,7 +151,12 @@ class _RecipeListPageState extends State<RecipeListPage> {
             for (final r in recipes)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _RecipeCard(recipe: r),
+                child: _RecipeCard(
+                  recipe: r,
+                  selecting: _selecting,
+                  selected: _selected.contains(r.id),
+                  onToggle: () => _toggleSelection(r.id),
+                ),
               ),
         ],
       ),
@@ -133,9 +196,17 @@ class _RecipeListPageState extends State<RecipeListPage> {
 }
 
 class _RecipeCard extends StatelessWidget {
-  const _RecipeCard({required this.recipe});
+  const _RecipeCard({
+    required this.recipe,
+    required this.selecting,
+    required this.selected,
+    required this.onToggle,
+  });
 
   final Recipe recipe;
+  final bool selecting;
+  final bool selected;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +217,10 @@ class _RecipeCard extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: () {
+            if (selecting) {
+              onToggle();
+              return;
+            }
             Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => RecipeDetailPage(recipeId: recipe.id)),
             );
@@ -154,6 +229,15 @@ class _RecipeCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
+                if (selecting)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Icon(
+                      selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                      color: c.sage,
+                      semanticLabel: selected ? 'Sélectionnée' : 'Non sélectionnée',
+                    ),
+                  ),
                 RecipePhoto(recipe: recipe, height: 56, width: 56),
                 const SizedBox(width: 12),
                 Expanded(

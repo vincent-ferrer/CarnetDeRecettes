@@ -4,8 +4,10 @@ import '../app/app_controller.dart';
 import '../app/timer_service.dart';
 import '../services/app_info.dart';
 import '../services/file_service.dart';
+import '../services/pdf_service.dart';
 import '../services/photo_service.dart';
 import '../services/screen_awake.dart';
+import 'pdf_preview_page.dart';
 
 /// Donne accès au contrôleur d'application et au service de photos à tous les
 /// écrans, et les reconstruit automatiquement quand les données changent.
@@ -18,6 +20,8 @@ class AppScope extends InheritedNotifier<AppController> {
     required this.timers,
     required this.files,
     required this.appInfo,
+    required this.pdfService,
+    required this.pdfPresenter,
     required super.child,
   }) : super(notifier: controller);
 
@@ -26,11 +30,25 @@ class AppScope extends InheritedNotifier<AppController> {
   final TimerService timers;
   final FileService files;
   final AppInfo appInfo;
+  final PdfService pdfService;
+  final PdfPresenter pdfPresenter;
 
   static AppController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
     assert(scope != null, 'AppScope introuvable dans l\'arbre des widgets');
     return scope!.notifier!;
+  }
+
+  static PdfService pdfServiceOf(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope introuvable dans l\'arbre des widgets');
+    return scope!.pdfService;
+  }
+
+  static PdfPresenter pdfPresenterOf(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppScope>();
+    assert(scope != null, 'AppScope introuvable dans l\'arbre des widgets');
+    return scope!.pdfPresenter;
   }
 
   static FileService filesOf(BuildContext context) {

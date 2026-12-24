@@ -12,6 +12,9 @@ abstract class FileService {
 
   /// Propose d'enregistrer [text] sous [fileName]. `true` si c'est fait.
   Future<bool> saveBackup(String fileName, String text);
+
+  /// Propose d'enregistrer des octets (par exemple un PDF). `true` si c'est fait.
+  Future<bool> saveBytes(String fileName, Uint8List bytes);
 }
 
 class FilePickerFileService implements FileService {
@@ -26,11 +29,15 @@ class FilePickerFileService implements FileService {
   }
 
   @override
-  Future<bool> saveBackup(String fileName, String text) async {
+  Future<bool> saveBackup(String fileName, String text) =>
+      saveBytes(fileName, Uint8List.fromList(utf8.encode(text)));
+
+  @override
+  Future<bool> saveBytes(String fileName, Uint8List bytes) async {
     final result = await FilePicker.saveFile(
-      dialogTitle: 'Enregistrer la sauvegarde',
+      dialogTitle: 'Enregistrer le fichier',
       fileName: fileName,
-      bytes: Uint8List.fromList(utf8.encode(text)),
+      bytes: bytes,
     );
     return result != null;
   }
@@ -44,4 +51,7 @@ class UnavailableFileService implements FileService {
 
   @override
   Future<bool> saveBackup(String fileName, String text) async => false;
+
+  @override
+  Future<bool> saveBytes(String fileName, Uint8List bytes) async => false;
 }

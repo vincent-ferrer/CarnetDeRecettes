@@ -6,6 +6,7 @@ import '../domain/quantity.dart';
 import '../domain/recipe_format.dart';
 import 'app_scope.dart';
 import 'cooking_page.dart';
+import 'pdf_flow.dart';
 import 'glass.dart';
 import 'recipe_edit_page.dart';
 import 'recipe_photo.dart';
@@ -39,20 +40,33 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            key: const ValueKey('start-cooking'),
-            onPressed: recipe.steps.isEmpty
-                ? null
-                : () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        fullscreenDialog: true,
-                        builder: (_) => CookingPage(recipeId: recipe.id, initialServings: _servingsOverride),
-                      ),
-                    );
-                  },
-            icon: const Icon(Icons.restaurant),
-            label: const Text('Cuisiner'),
+          child: Row(
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('export-pdf'),
+                onPressed: () => exportRecipesPdf(context, [recipe]),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: const Text('PDF'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  key: const ValueKey('start-cooking'),
+                  onPressed: recipe.steps.isEmpty
+                      ? null
+                      : () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              fullscreenDialog: true,
+                              builder: (_) => CookingPage(recipeId: recipe.id, initialServings: _servingsOverride),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.restaurant),
+                  label: const Text('Cuisiner'),
+                ),
+              ),
+            ],
           ),
         ),
       ),

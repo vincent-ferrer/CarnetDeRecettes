@@ -1,4 +1,4 @@
-# Matrice de migration — état après le jalon 2b-4
+# Matrice de migration — état après le jalon 3 (PDF)
 
 Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
@@ -33,5 +33,8 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Export d'une sauvegarde (JSON identique à la version Swift, photos comprises) | `ui/backup_flow.dart`, `services/file_service.dart` | oui | non | non | Sur le Web : à vérifier au jalon 4 |
 | Import : analyse, conflits, doublons possibles, résumé | `ui/backup_flow.dart`, `ui/import_review_page.dart` | oui | non | non | Reprise des recettes de l'app Swift à tester avec un vrai fichier |
 | Numéro de version affiché | `services/app_info.dart` | oui | non | non | |
-| Export PDF | — | non | non | non | Jalon 3 |
+| Export PDF d'une recette seule (A4, style livre de cuisine, avec ou sans photo, sans minuteur, quantités de référence) | `pdf/recipe_pdf.dart` | oui | non | non | Police IBM Plex Serif à la place de New York ; mise en page refaite avec la bibliothèque `pdf` |
+| Recueil PDF : couverture, sommaire (catégorie puis A–Z), recettes, index A–Z et par étiquette, numéros de page exacts | `pdf/recipe_pdf.dart` | oui | non | non | Pagination en deux passes |
+| Aperçu, impression, partage, enregistrement du PDF | `ui/pdf_preview_page.dart` | oui | non | non | Dépend de la plateforme ; Web à vérifier |
+| Sélection de plusieurs recettes pour l'export | `ui/recipe_list_page.dart` | oui | non | non | |
 | Connexion Google, synchronisation Drive | — | non | non | non | Jalons 6 à 8 |

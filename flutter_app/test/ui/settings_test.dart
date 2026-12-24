@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:carnet_de_recettes/app/app_controller.dart';
 import 'package:carnet_de_recettes/domain/models.dart';
 import 'package:carnet_de_recettes/domain/settings.dart';
@@ -28,6 +30,9 @@ class FakeFiles implements FileService {
     savedTexts.add(text);
     return true;
   }
+
+  @override
+  Future<bool> saveBytes(String fileName, Uint8List bytes) async => true;
 }
 
 class FakeInfo implements AppInfo {

@@ -5,6 +5,17 @@ const List<String> _months = [
   'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
 ];
 
+const List<String> _monthsLong = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+];
+
+/// Date en toutes lettres, par exemple « 3 décembre 2026 ».
+String formatDateFrLong(DateTime d) {
+  final local = d.toLocal();
+  return '${local.day} ${_monthsLong[local.month - 1]} ${local.year}';
+}
+
 /// Date lisible en français, par exemple « 3 déc. 2026 ».
 String formatDateFr(DateTime d) {
   final local = d.toLocal();
