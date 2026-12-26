@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/timer_service.dart';
@@ -382,6 +383,18 @@ class _TimerRow extends StatefulWidget {
 
 class _TimerRowState extends State<_TimerRow> {
   Timer? _ticker;
+  bool _alerted = false;
+
+  /// Signal sonore et vibration quand le minuteur arrive à échéance avec l'application
+  /// ouverte (hors de l'application, c'est la notification système qui prévient).
+  Future<void> _alert() async {
+    try {
+      await SystemSound.play(SystemSoundType.alert);
+      await HapticFeedback.heavyImpact();
+    } on Exception {
+      // Pas de signal disponible sur cette plateforme : le décompte « Terminé » suffit.
+    }
+  }
 
   @override
   void initState() {
@@ -401,6 +414,10 @@ class _TimerRowState extends State<_TimerRow> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final remaining = widget.service.remainingSeconds(widget.timer);
+    if (remaining == 0 && !_alerted) {
+      _alerted = true;
+      unawaited(_alert());
+    }
     return GlassCard(
       radius: 18,
       padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),

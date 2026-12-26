@@ -1,4 +1,4 @@
-# Matrice de migration — état après le jalon 3 (PDF)
+# Matrice de migration — état après le jalon 4a (notifications)
 
 Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
@@ -27,7 +27,9 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Photo : choix, réduction 1 400 px, JPEG 75 | `services/photo_service.dart` | oui | non | non | Permissions iOS/Android à configurer au jalon 4 |
 | Mode cuisine : une étape à la fois, progression, texte réglable (18 à 40, enregistré), écran allumé, ingrédients cochables, recalcul des portions (reprise du choix de la fiche) | `ui/cooking_page.dart` | oui | non | non | |
 | Minuteurs multiples avec décompte, arrêt, « Terminé » | `app/timer_service.dart` | oui | non | non | Décompte seulement application ouverte |
-| Notifications de fin de minuteur | — | non | non | non | Lot suivant (autorisations Android/iOS à configurer) |
+| Notifications de fin de minuteur (Android, iOS, macOS), même écran verrouillé | `services/local_notifications.dart`, `tool/patch_android.py` | oui | non | non | Test sur un vrai téléphone indispensable ; dans LiveContainer, activer « Fix Local Notifications » |
+| Signal sonore et vibration à la fin d'un minuteur application ouverte | `ui/cooking_page.dart` | oui | non | non | |
+| Notifications sur Windows, Web, Linux | — | non | non | non | Non prévu : décompte dans l'application seulement |
 | Réglages : apparence (automatique/clair/sombre), taille du texte du mode cuisine | `domain/settings.dart`, `ui/settings_page.dart` | oui | non | non | |
 | Gestion des catégories (ajout, renommage, suppression avec déplacement, ordre), étiquettes, unités de portions | `ui/manage_pages.dart` | oui | non | non | |
 | Export d'une sauvegarde (JSON identique à la version Swift, photos comprises) | `ui/backup_flow.dart`, `services/file_service.dart` | oui | non | non | Sur le Web : à vérifier au jalon 4 |

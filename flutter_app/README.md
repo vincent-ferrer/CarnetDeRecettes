@@ -8,7 +8,8 @@ Migration de l'application Swift vers Flutter.
 - **Jalon 2b-2 (validé : au vert sur GitHub)** : saisie et modification d'une recette (photo, catégorie obligatoire, portions avec unité configurable, temps à la minute avec pas de 5 min, ingrédients et étapes réordonnables, minuteurs, étiquettes, notes). Pas encore de mode cuisine, de réglages ni de PDF.
 - **Jalon 2b-3 (validé : au vert sur GitHub)** : mode cuisine (étape par étape, texte réglable et enregistré, écran toujours allumé via `wakelock_plus`, ingrédients cochables avec recalcul des portions, plusieurs minuteurs). **Les notifications de fin de minuteur ne sont pas encore faites** : les minuteurs sonnent seulement tant que l'application est ouverte (l'écran reste allumé pendant le mode cuisine).
 - **Jalon 2b-4 (validé : au vert sur GitHub)** : réglages, sauvegarde (export), import avec écran de conflits, gestion des catégories, étiquettes et unités. Après ce lot, l'application est utilisable au quotidien, sans PDF ni notifications de minuteur.
-- **Jalon 3 (à vérifier sur GitHub)** : export PDF A4 style livre de cuisine (recette seule ou recueil avec couverture, sommaire par catégorie puis ordre alphabétique, index A–Z et par étiquette, numéros de page exacts), aperçu, impression, partage et enregistrement (`pdf`, `printing`), polices IBM Plex Serif embarquées (licence SIL OFL, `assets/fonts/OFL-IBMPlex.txt`).
+- **Jalon 3 (validé : au vert sur GitHub)** : export PDF A4 style livre de cuisine (recette seule ou recueil avec couverture, sommaire par catégorie puis ordre alphabétique, index A–Z et par étiquette, numéros de page exacts), aperçu, impression, partage et enregistrement (`pdf`, `printing`), polices IBM Plex Serif embarquées (licence SIL OFL, `assets/fonts/OFL-IBMPlex.txt`).
+- **Jalon 4a (à vérifier sur GitHub)** : notifications de fin de minuteur (Android, iOS, macOS) avec `flutter_local_notifications`, signal sonore et vibration quand un minuteur se termine application ouverte. Sur Windows, Web et Linux : décompte visible dans l'application seulement. Android demande un réglage des fichiers générés : `tool/patch_android.py`, à lancer après `flutter create` (déjà prévu dans le workflow de compilation, voir ci-dessous).
 
 ## Contenu du jalon 1
 
@@ -33,6 +34,8 @@ Migration de l'application Swift vers Flutter.
 | `lib/services/file_service.dart`, `lib/services/app_info.dart` | Choix/enregistrement de fichiers (`file_picker`) et numéro de version (`package_info_plus`). |
 | `lib/pdf/recipe_pdf.dart` | Fabrication du PDF (recette seule ou recueil, deux passes pour les numéros de page, deux colonnes ou une colonne selon la longueur). |
 | `lib/services/pdf_service.dart`, `lib/ui/pdf_preview_page.dart`, `lib/ui/pdf_flow.dart` | Chargement des polices, aperçu/impression/partage/enregistrement, déroulé de l'export depuis la fiche ou la sélection. |
+| `lib/services/local_notifications.dart` | Notifications système programmées à l'échéance d'un minuteur (permission demandée au premier minuteur). |
+| `tool/patch_android.py` | Ajoute permissions, récepteurs et « desugaring » dans le dossier Android généré. À lancer après `flutter create --platforms=android` ; sans danger si relancé. |
 | `lib/main.dart` | Démarrage : dossier de données de l'appareil (`path_provider`), chargement, lancement. Non adapté au Web pour l'instant. |
 | `test/` | Tests unitaires et tests d'écrans de tout ce qui précède. |
 
