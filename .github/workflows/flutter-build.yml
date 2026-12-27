@@ -109,7 +109,10 @@ jobs:
           flutter --version
           flutter create --platforms=android --org app.carnetderecettes --project-name carnet_de_recettes .
           sed -i 's/android:label="[^"]*"/android:label="Carnet de recettes"/' android/app/src/main/AndroidManifest.xml
+          python3 tool/patch_android.py
           flutter pub get
+          dart pub global activate flutter_launcher_icons 0.14.4
+          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-android.yaml
       - name: Compiler
         run: |
           set -o pipefail
@@ -160,6 +163,8 @@ jobs:
           flutter create --platforms=ios --org app.carnetderecettes --project-name carnet_de_recettes .
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Carnet de recettes'" ios/Runner/Info.plist
           flutter pub get
+          dart pub global activate flutter_launcher_icons 0.14.4
+          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-ios.yaml
       - name: Compiler sans signature
         run: |
           set -o pipefail
@@ -207,6 +212,8 @@ jobs:
           flutter create --platforms=windows --org app.carnetderecettes --project-name carnet_de_recettes .
           sed -i 's/L"carnet_de_recettes"/L"Carnet de recettes"/' windows/runner/main.cpp
           flutter pub get
+          dart pub global activate flutter_launcher_icons 0.14.4
+          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-windows.yaml
       - name: Compiler
         run: |
           set -o pipefail

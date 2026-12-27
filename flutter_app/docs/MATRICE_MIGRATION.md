@@ -1,4 +1,4 @@
-# Matrice de migration — état après le jalon 4a (notifications)
+# Matrice de migration — état après le jalon 4b (icône)
 
 Les lignes des jalons 1, 2a et 2b-1 ont passé l'analyse et les tests sur GitHub (annonce du propriétaire) ; le détail test par test n'a pas été relu.
 
@@ -29,6 +29,7 @@ Légende : **Écrit** = code présent, **Testé** = test exécuté avec succès 
 | Minuteurs multiples avec décompte, arrêt, « Terminé » | `app/timer_service.dart` | oui | non | non | Décompte seulement application ouverte |
 | Notifications de fin de minuteur (Android, iOS, macOS), même écran verrouillé | `services/local_notifications.dart`, `tool/patch_android.py` | oui | non | non | Test sur un vrai téléphone indispensable ; dans LiveContainer, activer « Fix Local Notifications » |
 | Signal sonore et vibration à la fin d'un minuteur application ouverte | `ui/cooking_page.dart` | oui | non | non | |
+| Icône définitive : Android (adaptative), iOS, Windows | `assets/icon/`, `flutter_launcher_icons-*.yaml`, workflow | oui | non | non | macOS et Web avec leurs jalons |
 | Notifications sur Windows, Web, Linux | — | non | non | non | Non prévu : décompte dans l'application seulement |
 | Réglages : apparence (automatique/clair/sombre), taille du texte du mode cuisine | `domain/settings.dart`, `ui/settings_page.dart` | oui | non | non | |
 | Gestion des catégories (ajout, renommage, suppression avec déplacement, ordre), étiquettes, unités de portions | `ui/manage_pages.dart` | oui | non | non | |
