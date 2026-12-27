@@ -37,7 +37,7 @@ Migration de l'application Swift vers Flutter.
 | `lib/services/pdf_service.dart`, `lib/ui/pdf_preview_page.dart`, `lib/ui/pdf_flow.dart` | Chargement des polices, aperçu/impression/partage/enregistrement, déroulé de l'export depuis la fiche ou la sélection. |
 | `lib/services/local_notifications.dart` | Notifications système programmées à l'échéance d'un minuteur (permission demandée au premier minuteur). |
 | `tool/patch_android.py` | Ajoute permissions, récepteurs et « desugaring » dans le dossier Android généré. À lancer après `flutter create --platforms=android` ; sans danger si relancé. |
-| `assets/icon/`, `flutter_launcher_icons-*.yaml` | Icône définitive (livre de recettes, fond sauge) et sa configuration par plateforme ; les icônes de chaque système sont générées par le workflow de compilation avec `flutter_launcher_icons` (outil installé à part, pas dans les dépendances de l'application). |
+| `assets/icon/`, `icons-*.yaml` | Icône définitive (livre de recettes, fond sauge) et sa configuration par plateforme ; les icônes de chaque système sont générées par le workflow de compilation avec `flutter_launcher_icons` (outil installé à part, pas dans les dépendances de l'application). Les fichiers de configuration ne s'appellent volontairement pas `flutter_launcher_icons-*.yaml` : l'outil les prendrait pour des « flavors » et lancerait les trois plateformes à chaque fois. |
 | `lib/main.dart` | Démarrage : dossier de données de l'appareil (`path_provider`), chargement, lancement. Non adapté au Web pour l'instant. |
 | `test/` | Tests unitaires et tests d'écrans de tout ce qui précède. |
 

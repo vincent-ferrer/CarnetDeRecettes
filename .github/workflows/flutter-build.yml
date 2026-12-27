@@ -84,7 +84,7 @@ jobs:
 
   android:
     name: Android (APK)
-    if: ${{ inputs.android }}
+    if: github.event_name == 'push' || ${{ inputs.android }}
     needs: prepare
     runs-on: ubuntu-latest
     env:
@@ -112,7 +112,7 @@ jobs:
           python3 tool/patch_android.py
           flutter pub get
           dart pub global activate flutter_launcher_icons 0.14.4
-          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-android.yaml
+          dart pub global run flutter_launcher_icons -f icons-android.yaml
       - name: Compiler
         run: |
           set -o pipefail
@@ -135,7 +135,7 @@ jobs:
 
   ios:
     name: iOS (IPA non signé)
-    if: ${{ inputs.ios }}
+    if: github.event_name == 'push' || ${{ inputs.ios }}
     needs: prepare
     runs-on: macos-26
     env:
@@ -164,7 +164,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Carnet de recettes'" ios/Runner/Info.plist
           flutter pub get
           dart pub global activate flutter_launcher_icons 0.14.4
-          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-ios.yaml
+          dart pub global run flutter_launcher_icons -f icons-ios.yaml
       - name: Compiler sans signature
         run: |
           set -o pipefail
@@ -213,7 +213,7 @@ jobs:
           sed -i 's/L"carnet_de_recettes"/L"Carnet de recettes"/' windows/runner/main.cpp
           flutter pub get
           dart pub global activate flutter_launcher_icons 0.14.4
-          dart pub global run flutter_launcher_icons -f flutter_launcher_icons-windows.yaml
+          dart pub global run flutter_launcher_icons -f icons-windows.yaml
       - name: Compiler
         run: |
           set -o pipefail
