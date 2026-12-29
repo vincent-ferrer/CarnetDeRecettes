@@ -44,26 +44,32 @@ jobs:
     steps:
       - name: Déterminer la version et les cibles
         id: init
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_VERSION: ${{ inputs.version }}
+          IN_ANDROID: ${{ inputs.android }}
+          IN_IOS: ${{ inputs.ios }}
+          IN_WINDOWS: ${{ inputs.windows }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
-            ANDROID="${{ inputs.android }}"
-            IOS="${{ inputs.ios }}"
-            WINDOWS="${{ inputs.windows }}"
-          else
-            VERSION="0.1.0-dev.${{ github.run_number }}"
-            ANDROID="true"
-            IOS="true"
-            WINDOWS="true"
-          fi
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            # Lancement manuel (bouton « Run workflow ») : on prend ce qui a été saisi.
+            VERSION="$IN_VERSION"
+            ANDROID="$IN_ANDROID"
+            IOS="$IN_IOS"
+            WINDOWS="$IN_WINDOWS"
             if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
               echo "::error::Numéro de version invalide : « $VERSION ». Utilise des chiffres séparés par des points (ex. 0.1.0)."
               exit 1
             fi
+          else
+            # Envoi de code (push) : version de développement automatique.
+            # iOS n'est compilé que sur demande (les machines macOS sont les plus coûteuses).
+            VERSION="0.1.0-dev.${GITHUB_RUN_NUMBER}"
+            ANDROID="false"
+            IOS="false"
+            WINDOWS="true"
           fi
-
+          echo "Événement : $EVENT · version : $VERSION · Android=$ANDROID iOS=$IOS Windows=$WINDOWS"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=flutter-v${VERSION}" >> "$GITHUB_OUTPUT"
           echo "android=$ANDROID" >> "$GITHUB_OUTPUT"
@@ -84,7 +90,7 @@ jobs:
 
   android:
     name: Android (APK)
-    if: github.event_name == 'push' || ${{ inputs.android }}
+    if: needs.prepare.outputs.android == 'true'
     needs: prepare
     runs-on: ubuntu-latest
     env:
@@ -135,7 +141,7 @@ jobs:
 
   ios:
     name: iOS (IPA non signé)
-    if: github.event_name == 'push' || ${{ inputs.ios }}
+    if: needs.prepare.outputs.ios == 'true'
     needs: prepare
     runs-on: macos-26
     env:
@@ -190,7 +196,7 @@ jobs:
 
   windows:
     name: Windows
-    if: github.event_name == 'push' || ${{ inputs.windows }}
+    if: needs.prepare.outputs.windows == 'true'
     needs: prepare
     runs-on: windows-latest
     env:
